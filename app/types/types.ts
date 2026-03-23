@@ -65,3 +65,23 @@ export type StoredAuth = {
   accessToken: string;
   apiKey?: string;
 };
+
+export type ArtworkOwner = {
+  name: string;
+  email?: string;
+  avatar?: Avatar;
+};
+
+export type Artwork = {
+  id: string;
+  title: string;
+  artist: string;
+  year: number;
+  medium: string;
+  description: string;
+  location: string;
+  image: Avatar;
+  created: string;
+  updated: string;
+  owner: ArtworkOwner;
+};
