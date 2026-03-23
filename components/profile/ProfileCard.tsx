@@ -5,8 +5,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { StoredAuth } from '@/app/types/types';
 import Avatar from '@/components/profile/Avatar';
-import Button from '@/components/ui/Button';
-import { clearStoredAuth, getStoredAuth } from '@/lib/storage/auth-storage';
+import { getStoredAuth } from '@/lib/storage/auth-storage';
 
 export default function ProfileCard() {
   const router = useRouter();
@@ -24,11 +23,6 @@ export default function ProfileCard() {
     setAuth(storedAuth);
     setIsReady(true);
   }, [router]);
-
-  function handleLogout() {
-    clearStoredAuth();
-    router.push('/login');
-  }
 
   if (!isReady || !auth) {
     return (
@@ -55,7 +49,6 @@ export default function ProfileCard() {
           </div>
         </div>
 
-        <Button onClick={handleLogout}>Logout</Button>
       </div>
 
       <div className="mt-8 grid gap-4 rounded-2xl bg-slate-50 p-5 sm:grid-cols-2">

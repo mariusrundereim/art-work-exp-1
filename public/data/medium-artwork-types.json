@@ -1,0 +1,120 @@
+[
+  {
+    "id": "painting",
+    "name": "Painting",
+    "subtypes": [
+      { "id": "oil-on-canvas", "name": "Oil on Canvas" },
+      { "id": "acrylic-on-canvas", "name": "Acrylic on Canvas" },
+      { "id": "watercolor-on-paper", "name": "Watercolor on Paper" },
+      { "id": "gouache", "name": "Gouache" },
+      { "id": "tempera", "name": "Tempera" },
+      { "id": "mixed-media-painting", "name": "Mixed Media (Painting)" }
+    ]
+  },
+  {
+    "id": "drawing",
+    "name": "Drawing",
+    "subtypes": [
+      { "id": "graphite-pencil", "name": "Graphite/Pencil" },
+      { "id": "charcoal", "name": "Charcoal" },
+      { "id": "ink", "name": "Ink" },
+      { "id": "pastel", "name": "Pastel" },
+      { "id": "colored-pencil", "name": "Colored Pencil" },
+      { "id": "digital-drawing", "name": "Digital Drawing" }
+    ]
+  },
+  {
+    "id": "sculpture",
+    "name": "Sculpture",
+    "subtypes": [
+      { "id": "stone", "name": "Stone (Marble, Granite, etc.)" },
+      { "id": "wood", "name": "Wood" },
+      { "id": "metal", "name": "Metal (Bronze, Steel, etc.)" },
+      { "id": "clay-ceramic", "name": "Clay/Ceramic" },
+      { "id": "plaster", "name": "Plaster" },
+      { "id": "mixed-media-sculpture", "name": "Mixed Media (Sculpture)" }
+    ]
+  },
+  {
+    "id": "print",
+    "name": "Print",
+    "subtypes": [
+      { "id": "etching", "name": "Etching" },
+      { "id": "lithography", "name": "Lithography" },
+      { "id": "screenprint", "name": "Screenprint" },
+      { "id": "linocut", "name": "Linocut" },
+      { "id": "woodcut", "name": "Woodcut" },
+      { "id": "digital-print", "name": "Digital Print" }
+    ]
+  },
+  {
+    "id": "digital-art",
+    "name": "Digital Art",
+    "subtypes": [
+      {
+        "id": "vector-art",
+        "name": "Vector Art (Illustrator, Affinity Designer)"
+      },
+      { "id": "pixel-art", "name": "Pixel Art (8-bit, 16-bit)" },
+      { "id": "3d-render", "name": "3D Render (Blender, Maya)" },
+      { "id": "generative-art", "name": "Generative Art (Processing, p5.js)" },
+      {
+        "id": "digital-painting",
+        "name": "Digital Painting (Procreate, Photoshop)"
+      }
+    ]
+  },
+  {
+    "id": "photography",
+    "name": "Photography",
+    "subtypes": [
+      { "id": "analog-film", "name": "Analog (Film)" },
+      { "id": "digital-photography", "name": "Digital Photography" },
+      {
+        "id": "alternative-processes",
+        "name": "Alternative Processes (Cyanotype, Polaroid, etc.)"
+      },
+      { "id": "pinhole", "name": "Pinhole Photography" }
+    ]
+  },
+  {
+    "id": "mixed-media",
+    "name": "Mixed Media",
+    "subtypes": [
+      { "id": "collage", "name": "Collage" },
+      { "id": "assemblage", "name": "Assemblage" },
+      { "id": "assemblage-painting", "name": "Assemblage + Painting" },
+      { "id": "found-object", "name": "Found Object" }
+    ]
+  },
+  {
+    "id": "installation",
+    "name": "Installation",
+    "subtypes": [
+      { "id": "site-specific", "name": "Site-Specific Installation" },
+      { "id": "light-installation", "name": "Light Installation" },
+      { "id": "sound-installation", "name": "Sound Installation" },
+      { "id": "interactive-installation", "name": "Interactive Installation" }
+    ]
+  },
+  {
+    "id": "textile-fiber",
+    "name": "Textile/Fiber",
+    "subtypes": [
+      { "id": "embroidery", "name": "Embroidery" },
+      { "id": "weaving", "name": "Weaving" },
+      { "id": "knitting-crochet", "name": "Knitting/Crochet" },
+      { "id": "fabric-painting", "name": "Fabric Painting" }
+    ]
+  },
+  {
+    "id": "new-media",
+    "name": "New Media",
+    "subtypes": [
+      { "id": "video-art", "name": "Video Art" },
+      { "id": "interactive-art", "name": "Interactive Art" },
+      { "id": "virtual-reality", "name": "Virtual Reality (VR)" },
+      { "id": "augmented-reality", "name": "Augmented Reality (AR)" }
+    ]
+  }
+]
