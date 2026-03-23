@@ -1,5 +1,20 @@
-import type { ApiResponse, Artwork } from '@/app/types/types';
+import type { ApiResponse, Artwork, CreateArtworkPayload } from '@/app/types/types';
 import { NOROFF_API_HEADERS, NOROFF_API_URL } from '@/lib/api/config';
+import { fetchJSON } from '@/lib/api/fetch-json';
+import { getStoredAuth } from '@/lib/storage/auth-storage';
+
+
+function getArtworkRequestHeaders(): HeadersInit {
+  const storedAuth = getStoredAuth();
+
+  return {
+    ...NOROFF_API_HEADERS,
+    ...(storedAuth?.accessToken
+      ? { Authorization: `Bearer ${storedAuth.accessToken}` }
+      : {}),
+    ...(storedAuth?.apiKey ? { 'X-Noroff-API-Key': storedAuth.apiKey } : {}),
+  };
+}
 
 const FALLBACK_ARTWORKS: Artwork[] = [
   {
@@ -84,7 +99,6 @@ export async function getArtworks(): Promise<Artwork[]> {
   }
 }
 
-
 export async function getArtworkById(id: string): Promise<Artwork | null> {
   try {
     const response = await fetch(`${NOROFF_API_URL}/artworks/${id}`, {
@@ -104,4 +118,12 @@ export async function getArtworkById(id: string): Promise<Artwork | null> {
   }
 
   return FALLBACK_ARTWORKS.find((artwork) => artwork.id === id) ?? null;
+}
+
+export async function createArtwork(payload: CreateArtworkPayload): Promise<ApiResponse<Artwork>> {
+  return fetchJSON<ApiResponse<Artwork>>(`${NOROFF_API_URL}/artworks`, {
+    method: 'POST',
+    headers: getArtworkRequestHeaders(),
+    body: JSON.stringify(payload),
+  });
 }

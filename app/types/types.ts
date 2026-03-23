@@ -66,9 +66,16 @@ export type StoredAuth = {
   apiKey?: string;
 };
 
+
+export type ArtworkImage = {
+  url: string;
+  alt: string;
+};
+
 export type ArtworkOwner = {
   name: string;
   email?: string;
+  bio?: string;
   avatar?: Avatar;
 };
 
@@ -80,8 +87,30 @@ export type Artwork = {
   medium: string;
   description: string;
   location: string;
-  image: Avatar;
+  image: ArtworkImage;
   created: string;
   updated: string;
   owner: ArtworkOwner;
+};
+
+export type CreateArtworkPayload = {
+  title: string;
+  artist: string;
+  year: number;
+  medium: string;
+  description: string;
+  location: string;
+  image: ArtworkImage;
+};
+
+export type CreateArtworkFormValues = {
+  title: string;
+  artist: string;
+  year: number;
+  category: string;
+  subtype: string;
+  customMedium: string;
+  description: string;
+  location: string;
+  image: string;
 };
