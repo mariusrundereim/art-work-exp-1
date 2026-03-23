@@ -1,0 +1,6 @@
+export const NOROFF_API_URL =
+  process.env.NEXT_PUBLIC_NOROFF_API_URL ?? 'https://v2.api.noroff.dev';
+
+export const NOROFF_API_HEADERS = {
+  'Content-Type': 'application/json',
+};
