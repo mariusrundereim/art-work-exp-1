@@ -1,7 +1,14 @@
 "use client";
 
 import type { HeaderAction } from "./types";
-import { LogIn, LogOut, Plus, UserRound, UserRoundPlus } from "lucide-react";
+import {
+  LogIn,
+  LogOut,
+  Plus,
+  UserRound,
+  UserRoundPlus,
+  Image,
+} from "lucide-react";
 
 export function getGuestActions(): HeaderAction[] {
   return [
@@ -20,6 +27,11 @@ export function getGuestActions(): HeaderAction[] {
 
 export function getLoggedInActions(onLogout: () => void): HeaderAction[] {
   return [
+    {
+      label: "Explore",
+      href: "/artworks",
+      icon: <Image className="size-4" aria-hidden="true" />,
+    },
     {
       label: "Add Artwork",
       href: "/artworks/create",
