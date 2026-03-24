@@ -6,31 +6,21 @@ import type {
   CreateArtworkPayload,
 } from "@/app/types/types";
 import Button from "@/components/ui/Button";
+import FormField from "@/components/ui/FormField";
 import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
+import Textarea from "@/components/ui/Textarea";
 import { createArtwork } from "@/lib/api/artworks";
 import { validateArtwork } from "@/lib/validators/artwork";
-import ArtworkFormField from "./ArtworkFormField";
 
-type MediumSubtype = {
-  id: string;
-  name: string;
-};
-
-type MediumType = {
-  id: string;
-  name: string;
-  subtypes: MediumSubtype[];
-};
-
+type MediumSubtype = { id: string; name: string };
+type MediumType = { id: string; name: string; subtypes: MediumSubtype[] };
 type FormErrors = Partial<
   Record<keyof CreateArtworkFormValues | "form" | "medium", string>
 >;
 
 const currentYear = new Date().getFullYear();
-const years = Array.from(
-  { length: 101 },
-  (_, index) => currentYear - 50 + index,
-);
+const years = Array.from({ length: 101 }, (_, i) => currentYear - 50 + i);
 
 const initialFormState: CreateArtworkFormValues = {
   title: "",
@@ -44,30 +34,38 @@ const initialFormState: CreateArtworkFormValues = {
   image: "",
 };
 
-function buildMediumValue(values: CreateArtworkFormValues): string {
-  if (values.category === "other") {
-    return values.customMedium.trim();
-  }
+function buildMediumValue(
+  values: CreateArtworkFormValues,
+  mediums: MediumType[],
+): string {
+  if (values.category === "other") return values.customMedium.trim();
 
-  return `${values.category}:${values.subtype}`;
+  const category = mediums.find((m) => m.id === values.category);
+  const subtype = category?.subtypes.find((s) => s.id === values.subtype);
+
+  // "3D Render (Digital Art)"
+  if (category && subtype) return `${subtype.name} (${category.name})`;
+
+  // Subtype not selected yet — just the category name
+  if (category) return category.name;
+
+  // Should never reach here, but safe fallback
+  return values.category;
 }
 
 function buildArtworkPayload(
   values: CreateArtworkFormValues,
+  mediums: MediumType[],
 ): CreateArtworkPayload {
   const title = values.title.trim();
-
   return {
     title,
     artist: values.artist.trim(),
     year: values.year,
-    medium: buildMediumValue(values),
+    medium: buildMediumValue(values, mediums),
     description: values.description.trim(),
     location: values.location.trim(),
-    image: {
-      url: values.image.trim(),
-      alt: `${title} artwork image`,
-    },
+    image: { url: values.image.trim(), alt: `${title} artwork image` },
   };
 }
 
@@ -79,51 +77,35 @@ export default function CreateArtworkForm() {
 
   useEffect(() => {
     let isMounted = true;
-
     async function loadMediums() {
       try {
         const response = await fetch("/data/medium-artwork-types.json");
         const data = (await response.json()) as MediumType[];
-
-        if (isMounted) {
-          setMediums(data);
-        }
+        if (isMounted) setMediums(data);
       } catch {
-        if (isMounted) {
-          setMediums([]);
-        }
+        if (isMounted) setMediums([]);
       }
     }
-
     void loadMediums();
-
     return () => {
       isMounted = false;
     };
   }, []);
 
   const preview = useMemo(() => form.image.trim() || null, [form.image]);
-  const selectedCategory = mediums.find(
-    (medium) => medium.id === form.category,
-  );
+  const selectedCategory = mediums.find((m) => m.id === form.category);
 
-  function handleChange<Key extends keyof CreateArtworkFormValues>(
-    name: Key,
-    value: CreateArtworkFormValues[Key],
+  function handleChange<K extends keyof CreateArtworkFormValues>(
+    name: K,
+    value: CreateArtworkFormValues[K],
   ) {
-    setForm((previous) => ({ ...previous, [name]: value }));
-    setErrors((previous) => ({
-      ...previous,
-      [name]: undefined,
-      form: undefined,
-    }));
+    setForm((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: undefined, form: undefined }));
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
     const validationErrors = validateArtwork(form);
-
     if (validationErrors) {
       setErrors(validationErrors);
       return;
@@ -131,10 +113,8 @@ export default function CreateArtworkForm() {
 
     setLoading(true);
     setErrors({});
-
     try {
-      const payload = buildArtworkPayload(form);
-      await createArtwork(payload);
+      await createArtwork(buildArtworkPayload(form, mediums));
       window.location.href = "/artworks";
     } catch (error) {
       setErrors({
@@ -147,131 +127,152 @@ export default function CreateArtworkForm() {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-    >
-      <ArtworkFormField label="Title" error={errors.title}>
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <FormField label="Title" htmlFor="title" error={errors.title}>
         <Input
+          id="title"
           name="title"
           value={form.title}
-          onChange={(event) => handleChange("title", event.target.value)}
+          onChange={(e) => handleChange("title", e.target.value)}
           aria-invalid={Boolean(errors.title)}
+          aria-describedby={errors.title ? "title-error" : undefined}
         />
-      </ArtworkFormField>
+      </FormField>
 
-      <ArtworkFormField label="Artist" error={errors.artist}>
+      <FormField label="Artist" htmlFor="artist" error={errors.artist}>
         <Input
+          id="artist"
           name="artist"
           value={form.artist}
-          onChange={(event) => handleChange("artist", event.target.value)}
+          onChange={(e) => handleChange("artist", e.target.value)}
           aria-invalid={Boolean(errors.artist)}
+          aria-describedby={errors.artist ? "artist-error" : undefined}
         />
-      </ArtworkFormField>
+      </FormField>
 
-      <ArtworkFormField label="Year">
-        <select
-          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+      <FormField label="Year" htmlFor="year">
+        <Select
+          id="year"
           value={form.year}
-          onChange={(event) => handleChange("year", Number(event.target.value))}
+          onChange={(e) => handleChange("year", Number(e.target.value))}
         >
           {years.map((year) => (
             <option key={year} value={year}>
               {year}
             </option>
           ))}
-        </select>
-      </ArtworkFormField>
+        </Select>
+      </FormField>
 
-      <ArtworkFormField label="Medium" error={errors.medium}>
-        <select
-          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+      <FormField label="Medium" htmlFor="category" error={errors.medium}>
+        <Select
+          id="category"
           value={form.category}
-          onChange={(event) => {
-            handleChange("category", event.target.value);
+          onChange={(e) => {
+            handleChange("category", e.target.value);
             handleChange("subtype", "");
           }}
+          aria-invalid={Boolean(errors.medium)}
+          aria-describedby={errors.medium ? "category-error" : undefined}
         >
           <option value="">Select category</option>
-          {mediums.map((medium) => (
-            <option key={medium.id} value={medium.id}>
-              {medium.name}
+          {mediums.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name}
             </option>
           ))}
           <option value="other">Other</option>
-        </select>
-      </ArtworkFormField>
+        </Select>
+      </FormField>
 
-      {selectedCategory ? (
-        <ArtworkFormField label="Subtype" error={errors.subtype}>
-          <select
-            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+      {selectedCategory && (
+        <FormField label="Subtype" htmlFor="subtype" error={errors.subtype}>
+          <Select
+            id="subtype"
             value={form.subtype}
-            onChange={(event) => handleChange("subtype", event.target.value)}
+            onChange={(e) => handleChange("subtype", e.target.value)}
+            aria-invalid={Boolean(errors.subtype)}
+            aria-describedby={errors.subtype ? "subtype-error" : undefined}
           >
             <option value="">Select subtype</option>
-            {selectedCategory.subtypes.map((subtype) => (
-              <option key={subtype.id} value={subtype.id}>
-                {subtype.name}
+            {selectedCategory.subtypes.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
               </option>
             ))}
-          </select>
-        </ArtworkFormField>
-      ) : null}
+          </Select>
+        </FormField>
+      )}
 
-      {form.category === "other" ? (
-        <ArtworkFormField label="Custom medium" error={errors.medium}>
+      {form.category === "other" && (
+        <FormField
+          label="Custom medium"
+          htmlFor="customMedium"
+          error={errors.medium}
+        >
           <Input
+            id="customMedium"
             name="customMedium"
             value={form.customMedium}
-            onChange={(event) =>
-              handleChange("customMedium", event.target.value)
-            }
+            onChange={(e) => handleChange("customMedium", e.target.value)}
             aria-invalid={Boolean(errors.medium)}
+            aria-describedby={errors.medium ? "customMedium-error" : undefined}
           />
-        </ArtworkFormField>
-      ) : null}
+        </FormField>
+      )}
 
-      <ArtworkFormField label="Image URL" error={errors.image}>
+      <FormField label="Image URL" htmlFor="image" error={errors.image}>
         <Input
+          id="image"
           name="image"
           value={form.image}
-          onChange={(event) => handleChange("image", event.target.value)}
+          onChange={(e) => handleChange("image", e.target.value)}
           aria-invalid={Boolean(errors.image)}
+          aria-describedby={errors.image ? "image-error" : undefined}
         />
-      </ArtworkFormField>
+      </FormField>
 
-      {preview ? (
+      {preview && (
         <img
           src={preview}
           alt="Artwork preview"
           className="h-48 w-full rounded-xl border border-slate-200 object-cover"
         />
-      ) : null}
+      )}
 
-      <ArtworkFormField label="Description" error={errors.description}>
-        <textarea
-          className="min-h-32 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+      <FormField
+        label="Description"
+        htmlFor="description"
+        error={errors.description}
+      >
+        <Textarea
+          id="description"
           value={form.description}
-          onChange={(event) => handleChange("description", event.target.value)}
+          onChange={(e) => handleChange("description", e.target.value)}
+          className="min-h-32"
           aria-invalid={Boolean(errors.description)}
+          aria-describedby={
+            errors.description ? "description-error" : undefined
+          }
         />
-      </ArtworkFormField>
+      </FormField>
 
-      <ArtworkFormField label="Location" error={errors.location}>
+      <FormField label="Location" htmlFor="location" error={errors.location}>
         <Input
+          id="location"
           name="location"
           value={form.location}
-          onChange={(event) => handleChange("location", event.target.value)}
+          onChange={(e) => handleChange("location", e.target.value)}
           aria-invalid={Boolean(errors.location)}
+          aria-describedby={errors.location ? "location-error" : undefined}
         />
-      </ArtworkFormField>
+      </FormField>
 
-      {errors.form ? (
-        <p className="text-sm text-red-600" role="alert">
+      {errors.form && (
+        <p className="text-sm text-rose-600" role="alert">
           {errors.form}
         </p>
-      ) : null}
+      )}
 
       <Button type="submit" disabled={loading}>
         {loading ? "Creating..." : "Create Artwork"}

@@ -1,49 +1,31 @@
-import Input from '@/components/ui/Input';
-
 type FormFieldProps = {
-  id: string;
   label: string;
-  type?: string;
-  value: string;
-  onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  htmlFor?: string;
   error?: string;
-  placeholder?: string;
-  autoComplete?: string;
-  required?: boolean;
+  children: React.ReactNode;
 };
 
 export default function FormField({
-  id,
   label,
-  type = 'text',
-  value,
-  onChange,
+  htmlFor,
   error,
-  placeholder,
-  autoComplete,
-  required = false,
+  children,
 }: FormFieldProps) {
-  const describedBy = error ? `${id}-error` : undefined;
+  const errorId = htmlFor ? `${htmlFor}-error` : undefined;
 
   return (
-    <div className="space-y-2">
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700">
+    <div className="space-y-1.5">
+      <label
+        htmlFor={htmlFor}
+        className="block text-sm font-medium text-slate-700"
+      >
         {label}
       </label>
-      <Input
-        id={id}
-        name={id}
-        type={type}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        required={required}
-        aria-invalid={Boolean(error)}
-        aria-describedby={describedBy}
-      />
+
+      {children}
+
       {error ? (
-        <p id={describedBy} className="text-sm text-rose-600">
+        <p id={errorId} className="text-sm text-rose-600" role="alert">
           {error}
         </p>
       ) : null}

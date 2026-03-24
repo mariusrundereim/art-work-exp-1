@@ -27,9 +27,9 @@
     "id": "sculpture",
     "name": "Sculpture",
     "subtypes": [
-      { "id": "stone", "name": "Stone (Marble, Granite, etc.)" },
+      { "id": "stone", "name": "Stone" },
       { "id": "wood", "name": "Wood" },
-      { "id": "metal", "name": "Metal (Bronze, Steel, etc.)" },
+      { "id": "metal", "name": "Metal" },
       { "id": "clay-ceramic", "name": "Clay/Ceramic" },
       { "id": "plaster", "name": "Plaster" },
       { "id": "mixed-media-sculpture", "name": "Mixed Media (Sculpture)" }
@@ -55,12 +55,12 @@
         "id": "vector-art",
         "name": "Vector Art (Illustrator, Affinity Designer)"
       },
-      { "id": "pixel-art", "name": "Pixel Art (8-bit, 16-bit)" },
-      { "id": "3d-render", "name": "3D Render (Blender, Maya)" },
-      { "id": "generative-art", "name": "Generative Art (Processing, p5.js)" },
+      { "id": "pixel-art", "name": "Pixel Art" },
+      { "id": "3d-render", "name": "3D Render" },
+      { "id": "generative-art", "name": "Generative Art" },
       {
         "id": "digital-painting",
-        "name": "Digital Painting (Procreate, Photoshop)"
+        "name": "Digital Painting"
       }
     ]
   },
