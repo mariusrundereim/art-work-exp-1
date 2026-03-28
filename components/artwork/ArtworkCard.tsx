@@ -38,9 +38,6 @@ export default function ArtworkCard({ artwork }: ArtworkCardProps) {
               {artwork.year}
             </span>
           </div>
-          <p className="text-sm leading-6 text-slate-600">
-            {artwork.description}
-          </p>
         </header>
 
         <dl className="grid gap-3 text-sm sm:grid-cols-2">

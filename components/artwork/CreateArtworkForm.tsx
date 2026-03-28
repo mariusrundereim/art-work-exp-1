@@ -12,6 +12,7 @@ import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 import { createArtwork } from "@/lib/api/artworks";
 import { validateArtwork } from "@/lib/validators/artwork";
+import { getStoredAuth } from "@/lib/storage/auth-storage";
 
 type MediumSubtype = { id: string; name: string };
 type MediumType = { id: string; name: string; subtypes: MediumSubtype[] };
@@ -21,10 +22,11 @@ type FormErrors = Partial<
 
 const currentYear = new Date().getFullYear();
 const years = Array.from({ length: 101 }, (_, i) => currentYear - 50 + i);
+const storedAuth = getStoredAuth();
 
 const initialFormState: CreateArtworkFormValues = {
   title: "",
-  artist: "",
+  artist: storedAuth?.user.name ?? "",
   year: currentYear,
   category: "",
   subtype: "",
@@ -148,6 +150,9 @@ export default function CreateArtworkForm() {
           aria-invalid={Boolean(errors.artist)}
           aria-describedby={errors.artist ? "artist-error" : undefined}
         />
+        <p className="text-xs text-slate-400">
+          Collaborating? Use "Alice & Bob" or "Studio Name".
+        </p>
       </FormField>
 
       <FormField label="Year" htmlFor="year">
