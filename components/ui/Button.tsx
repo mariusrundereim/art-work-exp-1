@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils/cn";
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   fullWidth?: boolean;
-  variant?: "solid" | "outline";
+  variant?: "solid" | "outline" | "danger" | "ghost";
 };
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -25,6 +25,10 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
         variant === "solid" && "bg-slate-900 text-white hover:bg-slate-700",
         variant === "outline" &&
           "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
+        variant === "danger" &&
+          "bg-rose-600 text-white hover:bg-rose-700",
+        variant === "ghost" &&
+          "text-slate-700 hover:bg-slate-100",
         fullWidth && "w-full",
         className,
       )}

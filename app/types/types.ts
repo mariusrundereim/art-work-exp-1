@@ -116,6 +116,7 @@ export type CreateArtworkFormValues = {
 
 export type UpdateArtworkPayload = {
   title?: string;
+  medium?: string;
   description?: string;
   location?: string;
   image?: {
