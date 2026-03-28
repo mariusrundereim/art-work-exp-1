@@ -66,7 +66,6 @@ export type StoredAuth = {
   apiKey?: string;
 };
 
-
 export type ArtworkImage = {
   url: string;
   alt: string;
@@ -113,4 +112,14 @@ export type CreateArtworkFormValues = {
   description: string;
   location: string;
   image: string;
+};
+
+export type UpdateArtworkPayload = {
+  title?: string;
+  description?: string;
+  location?: string;
+  image?: {
+    url: string;
+    alt: string;
+  };
 };
