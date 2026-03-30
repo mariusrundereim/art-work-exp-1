@@ -6,20 +6,14 @@ import type { UpdateForm } from "@/app/types/medium";
 import { EMPTY_FORM } from "@/app/types/medium";
 import { parseMediumString } from "@/lib/utils/medium-utils";
 import { useAuthGuard } from "@/app/hooks/useAuthGuard";
-import { useArtworks, type ArtworkSortField } from "@/app/hooks/useArtworks";
+import { useArtworks } from "@/app/hooks/useArtworks";
 import { useMediums } from "@/app/hooks/useMediums";
+import { useArtworkSort } from "@/app/hooks/useArtworkSort";
 import ArtworkListCard from "./ArtworkListCard";
 import EditArtworkModal from "../artwork/EditArtworkModal";
 import DeleteArtworkModal from "../artwork/DeleteArtworkModal";
-import Select from "@/components/ui/Select";
-import Toggle from "@/components/ui/Toggle";
+import ArtworksSortBar from "@/components/artwork/ArtworksView/ArtworksSortBar";
 import Pagination from "@/components/ui/Pagination";
-
-const SORT_FIELDS = [
-  { value: "created", label: "Date Created" },
-  { value: "updated", label: "Date Updated" },
-  { value: "title", label: "Title" },
-] as const;
 
 const PAGE_LIMIT = 10;
 
@@ -28,13 +22,15 @@ const TABLE_HEADERS = ["Details", "Medium", "Timeline", "Actions"];
 export default function ManageArtworksView() {
   const auth = useAuthGuard();
   const mediums = useMediums();
+  const {
+    sortField,
+    sortOrder,
+    page,
+    setPage,
+    handleSortFieldChange,
+    handleSortOrderChange,
+  } = useArtworkSort();
 
-  // Pagination & sort state
-  const [page, setPage] = useState(1);
-  const [sortField, setSortField] = useState<ArtworkSortField>("created");
-  const [sortAsc, setSortAsc] = useState(false);
-
-  // Modal state — kept exactly as original
   const [editTarget, setEditTarget] = useState<Artwork | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Artwork | null>(null);
   const [updateForm, setUpdateForm] = useState<UpdateForm>(EMPTY_FORM);
@@ -43,18 +39,8 @@ export default function ManageArtworksView() {
     page,
     limit: PAGE_LIMIT,
     sort: sortField,
-    sortOrder: sortAsc ? "asc" : "desc",
+    sortOrder,
   });
-
-  function handleSortFieldChange(value: string) {
-    setSortField(value as ArtworkSortField);
-    setPage(1);
-  }
-
-  function handleSortOrderChange(asc: boolean) {
-    setSortAsc(asc);
-    setPage(1);
-  }
 
   function openEdit(artwork: Artwork) {
     const parsed = parseMediumString(artwork.medium, mediums);
@@ -98,30 +84,12 @@ export default function ManageArtworksView() {
           </h1>
         </div>
 
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Sort by
-          </span>
-          <Select
-            value={sortField}
-            onChange={(e) => handleSortFieldChange(e.target.value)}
-          >
-            {SORT_FIELDS.map((f) => (
-              <option key={f.value} value={f.value}>
-                {f.label}
-              </option>
-            ))}
-          </Select>
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Order
-          </span>
-          <Toggle
-            value={sortAsc}
-            onChange={handleSortOrderChange}
-            labelA="DESC"
-            labelB="ASC"
-          />
-        </div>
+        <ArtworksSortBar
+          sortField={sortField}
+          sortOrder={sortOrder}
+          onSortFieldChange={handleSortFieldChange}
+          onSortOrderChange={handleSortOrderChange}
+        />
       </div>
 
       <div>

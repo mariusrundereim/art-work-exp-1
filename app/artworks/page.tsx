@@ -1,5 +1,6 @@
-import ArtworksView from '@/components/artwork/ArtworksView';
-import { getArtworks } from '@/lib/api/artworks';
+// import ArtworksView from '@/components/artwork/ArtworksView';
+import ArtworksView from "@/components/artwork/ArtworksView/index";
+import { getArtworks } from "@/lib/api/artworks";
 
 export default async function ArtworksPage() {
   const artworks = await getArtworks();
@@ -16,7 +17,8 @@ export default async function ArtworksPage() {
               Discover and filter artworks
             </h1>
             <p className="max-w-3xl text-sm leading-6 text-slate-600 sm:text-base">
-              Browse artworks in a clean grid, then filter by title, artist, medium, location, or owner.
+              Browse artworks in a clean grid, then filter by title, artist,
+              medium, location, or owner.
             </p>
           </div>
         </section>
