@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import type { Artwork } from "@/app/types/types";
+import type { UpdateForm } from "@/app/types/medium";
+import { EMPTY_FORM } from "@/app/types/medium";
+import { parseMediumString } from "@/lib/utils/medium-utils";
 import { useAuthGuard } from "@/app/hooks/useAuthGuard";
+import { useArtworks, type ArtworkSortField } from "@/app/hooks/useArtworks";
 import { useMediums } from "@/app/hooks/useMediums";
-import { useArtworks } from "@/app/hooks/useArtworks";
 import ArtworkListCard from "./ArtworkListCard";
 import EditArtworkModal from "../artwork/EditArtworkModal";
 import DeleteArtworkModal from "../artwork/DeleteArtworkModal";
@@ -20,52 +23,76 @@ const SORT_FIELDS = [
   { value: "title", label: "Title" },
 ] as const;
 
-type SortField = (typeof SORT_FIELDS)[number]["value"];
-
 const PAGE_LIMIT = 10;
 
-// ─── Table header columns ─────────────────────────────────────────────────────
-// Must match the grid in ArtworkListCard
 const TABLE_HEADERS = ["Artwork Details", "Medium", "Timeline", "Actions"];
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function ManageArtworksView() {
   const auth = useAuthGuard();
-  const { mediums } = useMediums();
+  const mediums = useMediums();
 
-  // Pagination & sort
+  // Pagination & sort state
   const [page, setPage] = useState(1);
-  const [sortField, setSortField] = useState<SortField>("created");
-  const [sortAsc, setSortAsc] = useState(false); // false = DESC (newest first)
+  const [sortField, setSortField] = useState<ArtworkSortField>("created");
+  const [sortAsc, setSortAsc] = useState(false);
 
-  // Modal targets
-  const [editArtwork, setEditArtwork] = useState<Artwork | null>(null);
-  const [deleteArtwork, setDeleteArtwork] = useState<Artwork | null>(null);
+  // Modal state — kept exactly as original
+  const [editTarget, setEditTarget] = useState<Artwork | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Artwork | null>(null);
+  const [updateForm, setUpdateForm] = useState<UpdateForm>(EMPTY_FORM);
 
-  const {
-    artworks,
-    meta,
-    loading,
-    error,
-    handleArtworkUpdated,
-    handleArtworkDeleted,
-  } = useArtworks(auth?.user?.name ?? "", {
+  const { artworks, meta, loading, update, remove } = useArtworks(auth, {
     page,
     limit: PAGE_LIMIT,
     sort: sortField,
     sortOrder: sortAsc ? "asc" : "desc",
   });
 
-  const handleSortFieldChange = (value: string) => {
-    setSortField(value as SortField);
-    setPage(1); // reset to first page on sort change
-  };
+  // ── Sort handlers (reset page on change) ──────────────────────────────────
 
-  const handleSortAscChange = (asc: boolean) => {
+  function handleSortFieldChange(value: string) {
+    setSortField(value as ArtworkSortField);
+    setPage(1);
+  }
+
+  function handleSortOrderChange(asc: boolean) {
     setSortAsc(asc);
     setPage(1);
-  };
+  }
+
+  // ── Edit helpers (kept exactly as original) ───────────────────────────────
+
+  function openEdit(artwork: Artwork) {
+    const parsed = parseMediumString(artwork.medium, mediums);
+    setUpdateForm({
+      title: artwork.title,
+      description: artwork.description,
+      location: artwork.location,
+      imageUrl: artwork.image.url,
+      imageAlt: artwork.image.alt,
+      mediumCategory: parsed.category,
+      mediumSubtype: parsed.subtype,
+      mediumCustom: parsed.custom,
+    });
+    setEditTarget(artwork);
+  }
+
+  async function handleSave(id: string, medium: string) {
+    await update(id, {
+      title: updateForm.title.trim() || undefined,
+      medium: medium || undefined,
+      description: updateForm.description.trim() || undefined,
+      location: updateForm.location.trim() || undefined,
+      image: updateForm.imageUrl.trim()
+        ? {
+            url: updateForm.imageUrl.trim(),
+            alt: updateForm.imageAlt.trim() || editTarget!.image.alt,
+          }
+        : undefined,
+    });
+  }
 
   return (
     <div className="space-y-8">
@@ -96,7 +123,7 @@ export default function ManageArtworksView() {
           </Select>
           <Toggle
             value={sortAsc}
-            onChange={handleSortAscChange}
+            onChange={handleSortOrderChange}
             labelA="DESC"
             labelB="ASC"
           />
@@ -105,7 +132,6 @@ export default function ManageArtworksView() {
 
       {/* ── Table ─────────────────────────────────────────────────────────── */}
       <div>
-        {/* Header row — desktop only, must share grid with ArtworkListCard */}
         <div className="hidden items-center gap-6 border-b border-slate-200 pb-3 sm:grid sm:grid-cols-[minmax(0,1fr)_160px_220px_176px]">
           {TABLE_HEADERS.map((label) => (
             <span
@@ -117,30 +143,23 @@ export default function ManageArtworksView() {
           ))}
         </div>
 
-        {/* States */}
         {loading && (
           <p className="py-16 text-center text-sm text-slate-400">
             Loading artworks…
           </p>
         )}
-        {error && (
-          <p className="py-16 text-center text-sm text-rose-500">{error}</p>
-        )}
-        {!loading && !error && artworks.length === 0 && (
+        {!loading && artworks.length === 0 && (
           <p className="py-16 text-center text-sm text-slate-400">
-            No artworks found.
+            You have no artworks yet.
           </p>
         )}
-
-        {/* Rows */}
         {!loading &&
-          !error &&
           artworks.map((artwork) => (
             <ArtworkListCard
               key={artwork.id}
               artwork={artwork}
-              onEdit={setEditArtwork}
-              onDelete={setDeleteArtwork}
+              onEdit={openEdit}
+              onDelete={setDeleteTarget}
             />
           ))}
       </div>
@@ -156,26 +175,22 @@ export default function ManageArtworksView() {
         />
       )}
 
-      {/* ── Modals ────────────────────────────────────────────────────────── */}
-      {editArtwork && (
+      {/* ── Modals — prop contracts kept exactly as original ──────────────── */}
+      {editTarget && (
         <EditArtworkModal
-          artwork={editArtwork}
+          artwork={editTarget}
+          form={updateForm}
           mediums={mediums}
-          onClose={() => setEditArtwork(null)}
-          onUpdated={(updated) => {
-            handleArtworkUpdated(updated);
-            setEditArtwork(null);
-          }}
+          onFormChange={(patch) => setUpdateForm((f) => ({ ...f, ...patch }))}
+          onSave={handleSave}
+          onClose={() => setEditTarget(null)}
         />
       )}
-      {deleteArtwork && (
+      {deleteTarget && (
         <DeleteArtworkModal
-          artwork={deleteArtwork}
-          onClose={() => setDeleteArtwork(null)}
-          onDeleted={() => {
-            handleArtworkDeleted(deleteArtwork.id);
-            setDeleteArtwork(null);
-          }}
+          artwork={deleteTarget}
+          onConfirm={remove}
+          onClose={() => setDeleteTarget(null)}
         />
       )}
     </div>
