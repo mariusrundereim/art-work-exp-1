@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import type { LoginFormValues } from "@/app/types/types";
 import AuthCard from "@/components/auth/AuthCard";
 import Button from "@/components/ui/Button";
@@ -13,12 +13,23 @@ import { setStoredAuth } from "@/lib/storage/auth-storage";
 import { validateLoginForm } from "@/lib/validators/auth";
 import InputWithSuffix from "@/components/ui/InputWithSuffix";
 
+function RegisteredBanner() {
+  const searchParams = useSearchParams();
+  if (searchParams.get("registered") !== "success") return null;
+  return (
+    <p
+      className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
+      role="status"
+    >
+      Registration completed. You can login now.
+    </p>
+  );
+}
+
 const initialValues: LoginFormValues = { email: "", password: "" };
 
 export default function LoginForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const registered = searchParams.get("registered");
 
   const [formValues, setFormValues] = useState<LoginFormValues>(initialValues);
   const [errors, setErrors] = useState<
@@ -75,14 +86,9 @@ export default function LoginForm() {
       description="Login with your registered student account to access your profile."
     >
       <div className="space-y-5">
-        {registered === "success" && (
-          <p
-            className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
-            role="status"
-          >
-            Registration completed. You can login now.
-          </p>
-        )}
+        <Suspense>
+          <RegisteredBanner />
+        </Suspense>
 
         <form className="space-y-5" onSubmit={handleSubmit} noValidate>
           <FormField label="Student email" htmlFor="email" error={errors.email}>
