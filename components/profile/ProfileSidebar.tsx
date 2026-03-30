@@ -1,16 +1,16 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import type { StoredAuth } from '@/app/types/types';
-import Avatar from '@/components/profile/Avatar';
-import { getStoredAuth } from '@/lib/storage/auth-storage';
-import { cn } from '@/lib/utils/cn';
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import type { StoredAuth } from "@/app/types/types";
+import Avatar from "@/components/profile/Avatar";
+import { getStoredAuth } from "@/lib/storage/auth-storage";
+import { cn } from "@/lib/utils/cn";
 
 const NAV_LINKS = [
-  { href: '/profile', label: 'Overview' },
-  { href: '/profile/artworks', label: 'Manage Artworks' },
+  { href: "/profile", label: "Overview" },
+  { href: "/profile/artworks", label: "Manage Artworks" },
 ];
 
 export default function ProfileSidebar() {
@@ -22,7 +22,7 @@ export default function ProfileSidebar() {
   useEffect(() => {
     const storedAuth = getStoredAuth();
     if (!storedAuth?.accessToken) {
-      router.replace('/login');
+      router.replace("/login");
       return;
     }
     setAuth(storedAuth);
@@ -48,7 +48,7 @@ export default function ProfileSidebar() {
             <h2 className="font-semibold text-slate-900">{auth.user.name}</h2>
             <p className="mt-0.5 text-sm text-slate-500">{auth.user.email}</p>
             <span className="mt-2 inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
-              {auth.user.venueManager ? 'Venue Manager' : 'Customer'}
+              Regular user
             </span>
           </div>
         </div>
@@ -63,10 +63,10 @@ export default function ProfileSidebar() {
                 <Link
                   href={link.href}
                   className={cn(
-                    'flex w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-medium transition lg:justify-start',
+                    "flex w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-medium transition lg:justify-start",
                     isActive
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900',
+                      ? "bg-slate-200 text-white"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
                   )}
                 >
                   {link.label}

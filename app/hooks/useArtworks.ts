@@ -1,41 +1,78 @@
-import { useEffect, useState } from "react";
-import type {
-  Artwork,
-  StoredAuth,
-  UpdateArtworkPayload,
-} from "@/app/types/types";
-import { getArtworks, updateArtwork, deleteArtwork } from "@/lib/api/artworks";
+"use client";
 
-export function useArtworks(auth: StoredAuth | null) {
+import { useState, useEffect, useCallback } from "react";
+import type { Artwork, ArtworkMeta } from "@/app/types/types";
+import {
+  getProfileArtworks,
+  type ArtworkQueryParams,
+} from "@/lib/api/artworks";
+
+type UseArtworksReturn = {
+  artworks: Artwork[];
+  meta: ArtworkMeta | null;
+  loading: boolean;
+  error: string | null;
+  handleArtworkUpdated: (updated: Artwork) => void;
+  handleArtworkDeleted: (id: string) => void;
+};
+
+export function useArtworks(
+  name: string,
+  params: ArtworkQueryParams,
+): UseArtworksReturn {
   const [artworks, setArtworks] = useState<Artwork[]>([]);
+  const [meta, setMeta] = useState<ArtworkMeta | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!auth) return;
-    let alive = true;
+    if (!name) return;
+
+    let cancelled = false;
     setLoading(true);
-    getArtworks()
-      .then((all) => {
-        if (alive)
-          setArtworks(all.filter((a) => a.owner.name === auth.user.name));
+    setError(null);
+
+    getProfileArtworks(name, params)
+      .then((res) => {
+        if (cancelled) return;
+        setArtworks(res.data);
+        setMeta(res.meta as ArtworkMeta);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(
+          err instanceof Error ? err.message : "Failed to load artworks.",
+        );
       })
       .finally(() => {
-        if (alive) setLoading(false);
+        if (!cancelled) setLoading(false);
       });
+
     return () => {
-      alive = false;
+      cancelled = true;
     };
-  }, [auth]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [name, params.page, params.limit, params.sort, params.sortOrder]);
 
-  async function update(id: string, payload: UpdateArtworkPayload) {
-    const result = await updateArtwork(id, payload);
-    setArtworks((prev) => prev.map((a) => (a.id === id ? result.data : a)));
-  }
+  // Optimistic update after a successful edit
+  const handleArtworkUpdated = useCallback((updated: Artwork) => {
+    setArtworks((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
+  }, []);
 
-  async function remove(id: string) {
-    await deleteArtwork(id);
+  // Optimistic removal after a successful delete
+  const handleArtworkDeleted = useCallback((id: string) => {
     setArtworks((prev) => prev.filter((a) => a.id !== id));
-  }
+    setMeta((prev) =>
+      prev ? { ...prev, totalCount: prev.totalCount - 1 } : prev,
+    );
+  }, []);
 
-  return { artworks, loading, update, remove };
+  return {
+    artworks,
+    meta,
+    loading,
+    error,
+    handleArtworkUpdated,
+    handleArtworkDeleted,
+  };
 }

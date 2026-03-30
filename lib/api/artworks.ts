@@ -158,3 +158,24 @@ export async function deleteArtwork(id: string): Promise<void> {
     throw new Error(`Failed to delete artwork: ${response.status}`);
   }
 }
+
+// Pagination, sorting, and filtering parameters for fetching artworks of a profile
+
+export type ArtworkSortField = "created" | "updated" | "title";
+export type ArtworkSortOrder = "asc" | "desc";
+
+export type ArtworkQueryParams = {
+  page?: number;
+  limit?: number;
+  sort?: ArtworkSortField;
+  sortOrder?: ArtworkSortOrder;
+};
+
+export async function getProfileArtworks(
+  name: string,
+): Promise<ApiResponse<Artwork[]>> {
+  return fetchJSON<ApiResponse<Artwork[]>>(
+    `${NOROFF_API_URL}/profiles/${name}/artworks`,
+    { headers: getArtworkRequestHeaders() },
+  );
+}

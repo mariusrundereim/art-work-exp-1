@@ -33,7 +33,7 @@ export type AuthUser = {
 
 export type ApiResponse<T> = {
   data: T;
-  meta: Record<string, unknown>;
+  meta: ArtworkMeta;
 };
 
 export type ApiErrorResponse = {
@@ -124,3 +124,23 @@ export type UpdateArtworkPayload = {
     alt: string;
   };
 };
+
+// Pagination & metadata types
+
+export type ArtworkMeta = {
+  isFirstPage: boolean;
+  isLastPage: boolean;
+  currentPage: number;
+  previousPage: number | null;
+  nextPage: number | null;
+  pageCount: number;
+  totalCount: number;
+};
+
+// If ApiResponse currently uses `meta: Record<string, unknown>`,
+// update it to:
+//
+// export type ApiResponse<T> = {
+//   data: T;
+//   meta: ArtworkMeta;
+// };
