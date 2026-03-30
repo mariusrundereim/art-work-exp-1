@@ -8,6 +8,7 @@ import ArtworkFilters, {
 } from "@/components/artwork/ArtworkFilters";
 import Toggle from "@/components/ui/Toggle";
 import Pagination from "@/components/ui/Pagination";
+import Select from "@/components/ui/Select";
 
 const DEFAULT_FILTERS: ArtworkFilterValues = {
   search: "",
@@ -152,19 +153,19 @@ export default function ArtworksView({ artworks }: ArtworksViewProps) {
             <span className="text-xs font-semibold uppercase tracking-widest text-slate-400">
               Sort by
             </span>
-            <select
+            <Select
               value={sort}
               onChange={(e) =>
                 handleSortFieldChange(e.target.value as SortField)
               }
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400"
+              className="w-auto py-2"
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>
               ))}
-            </select>
+            </Select>
             <Toggle
               value={sortOrder === "asc"}
               onChange={handleSortOrderChange}
