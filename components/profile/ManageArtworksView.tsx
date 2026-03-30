@@ -15,8 +15,6 @@ import Select from "@/components/ui/Select";
 import Toggle from "@/components/ui/Toggle";
 import Pagination from "@/components/ui/Pagination";
 
-// ─── Sort field options ───────────────────────────────────────────────────────
-
 const SORT_FIELDS = [
   { value: "created", label: "Date Created" },
   { value: "updated", label: "Date Updated" },
@@ -25,9 +23,7 @@ const SORT_FIELDS = [
 
 const PAGE_LIMIT = 10;
 
-const TABLE_HEADERS = ["Artwork Details", "Medium", "Timeline", "Actions"];
-
-// ─── Component ────────────────────────────────────────────────────────────────
+const TABLE_HEADERS = ["Details", "Medium", "Timeline", "Actions"];
 
 export default function ManageArtworksView() {
   const auth = useAuthGuard();
@@ -50,8 +46,6 @@ export default function ManageArtworksView() {
     sortOrder: sortAsc ? "asc" : "desc",
   });
 
-  // ── Sort handlers (reset page on change) ──────────────────────────────────
-
   function handleSortFieldChange(value: string) {
     setSortField(value as ArtworkSortField);
     setPage(1);
@@ -61,8 +55,6 @@ export default function ManageArtworksView() {
     setSortAsc(asc);
     setPage(1);
   }
-
-  // ── Edit helpers (kept exactly as original) ───────────────────────────────
 
   function openEdit(artwork: Artwork) {
     const parsed = parseMediumString(artwork.medium, mediums);
@@ -96,7 +88,6 @@ export default function ManageArtworksView() {
 
   return (
     <div className="space-y-8">
-      {/* ── Header + Sort Controls ─────────────────────────────────────────── */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">
@@ -121,6 +112,9 @@ export default function ManageArtworksView() {
               </option>
             ))}
           </Select>
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Order
+          </span>
           <Toggle
             value={sortAsc}
             onChange={handleSortOrderChange}
@@ -130,7 +124,6 @@ export default function ManageArtworksView() {
         </div>
       </div>
 
-      {/* ── Table ─────────────────────────────────────────────────────────── */}
       <div>
         <div className="hidden items-center gap-6 border-b border-slate-200 pb-3 sm:grid sm:grid-cols-[minmax(0,1fr)_160px_220px_176px]">
           {TABLE_HEADERS.map((label) => (
@@ -164,7 +157,6 @@ export default function ManageArtworksView() {
           ))}
       </div>
 
-      {/* ── Pagination ────────────────────────────────────────────────────── */}
       {meta && meta.totalCount > 0 && (
         <Pagination
           currentPage={meta.currentPage}
@@ -175,7 +167,6 @@ export default function ManageArtworksView() {
         />
       )}
 
-      {/* ── Modals — prop contracts kept exactly as original ──────────────── */}
       {editTarget && (
         <EditArtworkModal
           artwork={editTarget}
