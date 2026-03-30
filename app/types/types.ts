@@ -136,11 +136,3 @@ export type ArtworkMeta = {
   pageCount: number;
   totalCount: number;
 };
-
-// If ApiResponse currently uses `meta: Record<string, unknown>`,
-// update it to:
-//
-// export type ApiResponse<T> = {
-//   data: T;
-//   meta: ArtworkMeta;
-// };
