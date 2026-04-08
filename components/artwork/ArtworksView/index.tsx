@@ -1,7 +1,8 @@
 "use client";
 
 import type { Artwork } from "@/app/types/types";
-import ArtworkCard from "@/components/artwork/ArtworkCard";
+// import ArtworkCard from "@/components/artwork/ArtworkCard";
+import { ArtworkCard } from "../ArtworkCard/index";
 import ArtworkFilters from "@/components/artwork/ArtworkFilters";
 import Pagination from "@/components/ui/Pagination";
 import ArtworksSortBar from "./ArtworksSortBar";
