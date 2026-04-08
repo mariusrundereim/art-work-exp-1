@@ -1,3 +1,5 @@
+/*
+
 import Link from "next/link";
 import type { Artwork } from "@/app/types/types";
 
@@ -77,3 +79,6 @@ export default function ArtworkCard({ artwork }: ArtworkCardProps) {
     </article>
   );
 }
+
+
+*/
