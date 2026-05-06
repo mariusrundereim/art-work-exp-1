@@ -4,10 +4,16 @@ const nextConfig: NextConfig = {
   /* config options here */
   images: {
     remotePatterns: [
+      // Artwork image URLs are user-submitted and can come from any domain.
       {
         protocol: "https",
-        hostname: "**", // Allow any HTTPS host — needed because artwork image
-        pathname: "/**", // URLs are user-submitted and can come from any domain.
+        hostname: "**",
+        pathname: "/**",
+      },
+      {
+        protocol: "http",
+        hostname: "**",
+        pathname: "/**",
       },
     ],
   },
