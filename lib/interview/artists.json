@@ -1,0 +1,26 @@
+[
+  {
+    "id": "elena-marlowe",
+    "name": "Elena Marlowe",
+    "role": "Mixed-media painter",
+    "imageUrl": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=900&q=80",
+    "question": "What pulled you toward mixed media in the first place?",
+    "answer": "I kept reaching for textures that paint alone couldn't carry — paper, thread, rust. Once I let those in, the work finally sounded like me."
+  },
+  {
+    "id": "kai-okafor",
+    "name": "Kai Okafor",
+    "role": "Digital illustrator",
+    "imageUrl": "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=900&q=80",
+    "question": "How do you decide when an illustration is finished?",
+    "answer": "When adding anything else would make it louder instead of clearer. Restraint is the last brushstroke I learned to trust."
+  },
+  {
+    "id": "amara-lin",
+    "name": "Amara Lin",
+    "role": "Ceramic sculptor",
+    "imageUrl": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=900&q=80",
+    "question": "What does community mean inside a solitary practice like yours?",
+    "answer": "The studio is quiet, but the conversation isn't. Other artists are the reason my work keeps moving forward."
+  }
+]
