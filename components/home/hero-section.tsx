@@ -15,7 +15,7 @@ export function HeroSection({
     <section className="relative w-full overflow-hidden rounded-2xl bg-slate-900 text-white">
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-900"
+        className="absolute inset-0 bg-linear-to-br from-slate-900 via-slate-800 to-indigo-900"
       />
       <div
         aria-hidden="true"
@@ -34,7 +34,10 @@ export function HeroSection({
           {subline}
         </p>
         <div className="mt-10">
-          <Button variant="solid" className="bg-white text-slate-900 hover:bg-slate-100">
+          <Button
+            variant="ghost"
+            className="bg-white text-slate-900 hover:bg-slate-200"
+          >
             {ctaLabel}
           </Button>
         </div>
