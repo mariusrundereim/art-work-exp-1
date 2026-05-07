@@ -1,9 +1,8 @@
-import type { ReactNode } from 'react';
+import type { LucideIcon } from "lucide-react";
 
 export type HeaderAction = {
   label: string;
   href?: string;
-  icon: ReactNode;
+  icon: LucideIcon;
   onClick?: () => void;
-  mobileOnly?: boolean;
 };
