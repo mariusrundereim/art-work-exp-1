@@ -1,5 +1,5 @@
-import { forwardRef } from 'react';
-import { cn } from '@/lib/utils/cn';
+import { forwardRef } from "react";
+import { cn } from "@/lib/utils/cn";
 
 type InputProps = React.InputHTMLAttributes<HTMLInputElement>;
 
@@ -11,7 +11,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     <input
       ref={ref}
       className={cn(
-        'w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-2 focus:ring-slate-200',
+        "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-2 focus:ring-slate-200",
         className,
       )}
       {...props}
