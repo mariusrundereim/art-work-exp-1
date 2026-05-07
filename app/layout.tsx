@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Header from "@/components/layout/Header/Header";
 
 import "./globals.css";
+import Footer from "@/components/layout/Footer/Footer";
 
 export const metadata: Metadata = {
   title: "Art Gallery",
@@ -17,6 +18,7 @@ export default function RootLayout({
         <div className="flex min-h-screen flex-col">
           <Header />
           <div className="flex-1">{children}</div>
+          <Footer />
         </div>
       </body>
     </html>
