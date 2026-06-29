@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { ArtworkImage } from "@/app/types/types";
 
 interface ArtworkCardImageProps {
-  image: ArtworkImage;
+  image: ArtworkImage | null;
   title: string;
 }
 
@@ -17,13 +17,13 @@ interface ArtworkCardImageProps {
  *   images: { remotePatterns: [{ protocol: "https", hostname: "**", pathname: "/**" }] }
  */
 export function ArtworkCardImage({ image, title }: ArtworkCardImageProps) {
-  const [src, setSrc] = useState(image.url || "/placeholder.png");
+  const [src, setSrc] = useState(image?.url || "/placeholder.png");
 
   return (
     <div className="absolute inset-0">
       <Image
         src={src}
-        alt={image.alt || title}
+        alt={image?.alt || title}
         fill
         loading="lazy"
         sizes="(max-width: 640px) 100vw, 50vw"
